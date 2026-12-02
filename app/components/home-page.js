@@ -70,8 +70,8 @@ export default function HomePage({ language }) {
                 src="/zhemin-profile.webp"
                 alt={copy.photoLabel}
                 fill
-                priority
-                sizes="(max-width: 520px) 96px, (max-width: 800px) 112px, 160px"
+                preload
+                unoptimized
               />
             </div>
             <div className="bio">{copy.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>

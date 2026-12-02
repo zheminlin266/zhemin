@@ -246,8 +246,8 @@ export function createHomeMetadata(language) {
     : "Zhemin Lin | Fundamental Research, Writing & Projects";
   const images = [{
     url: new URL("/zhemin-profile.webp", SITE_URL).toString(),
-    width: 420,
-    height: 525,
+    width: 1000,
+    height: 1250,
     alt: copy.photoLabel,
   }];
   return {

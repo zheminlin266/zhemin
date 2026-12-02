@@ -60,6 +60,10 @@ test("share images exist with accurate dimensions and translated descriptions", 
     assert.equal(image.height, dimensions.get(path).height, path);
   }
 
+  const portrait = dimensions.get("public/zhemin-profile.webp");
+  assert.equal(portrait.width * 5, portrait.height * 4, "homepage portrait must preserve 4:5 aspect ratio");
+  assert.equal(portrait.exif, undefined, "homepage portrait must not expose EXIF metadata");
+
   for (const collection of moments) {
     for (const language of ["cn", "en"]) {
       const image = createMomentMetadata(collection, language).openGraph.images[0];
