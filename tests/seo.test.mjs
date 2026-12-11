@@ -82,6 +82,7 @@ test("article metadata does not infer authors or dates, or describe the icon as 
       assert.equal(jsonLd["@type"], "Article");
       assert.equal(jsonLd.headline, entry.title[language]);
       assert.equal(jsonLd.mainEntityOfPage, new URL(metadata.alternates.canonical, SITE_URL).href);
+      assert.equal(jsonLd.isPartOf["@id"], `${SITE_URL}/#website`);
       for (const value of [metadata, metadata.openGraph, jsonLd]) {
         for (const key of ["author", "authors", "creator", "datePublished", "dateModified", "publishedTime", "modifiedTime"]) {
           assert.equal(Object.hasOwn(value, key), false, `${entry.slug}: unexpected ${key}`);

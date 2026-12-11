@@ -360,6 +360,7 @@ export function createEntryJsonLd(entry, language) {
     description: entry.description[language],
     inLanguage: languages[language].htmlLang,
     mainEntityOfPage: new URL(entryPath(entry, language), SITE_URL).toString(),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     ...(entry.shareImage && { image: new URL(entry.shareImage.src, SITE_URL).toString() }),
   };
 }
