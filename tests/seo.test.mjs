@@ -113,9 +113,20 @@ test("both homepages connect the brand to the same person and their visible tran
   for (const language of ["cn", "en"]) {
     const metadata = createHomeMetadata(language);
     const graph = createHomeJsonLd(language)["@graph"];
-    assert.equal(graph.length, 2);
+    const canonical = new URL(metadata.alternates.canonical, SITE_URL).href;
+    assert.equal(graph.length, 3);
     const website = graph.find((node) => node["@type"] === "WebSite");
+    const profile = graph.find((node) => node["@type"] === "ProfilePage");
     const person = graph.find((node) => node["@type"] === "Person");
+    assert.deepEqual(profile, {
+      "@type": "ProfilePage",
+      "@id": `${canonical}#profile`,
+      url: canonical,
+      name: homeCopy[language].title,
+      inLanguage: language === "cn" ? "zh-CN" : "en",
+      isPartOf: { "@id": website["@id"] },
+      mainEntity: { "@id": person["@id"] },
+    });
     assert.equal(website.url, `${SITE_URL}/`);
     assert.equal(website.name, "Zhemin");
     assert.equal(website.alternateName, "Zhemin Lin");
@@ -130,12 +141,31 @@ test("both homepages connect the brand to the same person and their visible tran
       assert.equal(description, homeCopy[language].description);
     }
     assert.equal(website.about["@id"], person["@id"]);
-    assert.deepEqual(person.sameAs, ["https://x.com/zheminlin", "https://github.com/zheminlin266"]);
+    assert.deepEqual(person.sameAs, [
+      "https://x.com/zheminlin",
+      "https://github.com/zheminlin266",
+      "https://www.linkedin.com/in/zhemin-lin-47b721169",
+      "https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713",
+    ]);
     assert.ok(graph.every((node) => !Object.hasOwn(node, "author")));
     const { description, ...identity } = person;
     people.push(identity);
   }
   assert.deepEqual(people[0], people[1]);
+});
+
+test("homepage footer social links retain their destinations and identify the same person", async () => {
+  const source = await readFile(new URL("../app/components/home-page.js", import.meta.url), "utf8");
+  const socialNav = source.match(/<nav\b[^>]*className="footer-social"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(socialNav, "missing footer social links");
+  const links = Array.from(socialNav.matchAll(/<a\s+[^>]+>/g), ([tag]) =>
+    ["href", "target", "rel"].map((attribute) => tag.match(new RegExp(`\\s${attribute}="([^"]*)"`))?.[1]),
+  );
+  assert.deepEqual(links, [
+    ["https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713", "_blank", "noopener noreferrer me"],
+    ["https://x.com/zheminlin", "_blank", "noreferrer me"],
+    ["https://github.com/zheminlin266", "_blank", "noreferrer me"],
+  ]);
 });
 
 test("gallery structured data describes only the displayed photos in their displayed order and language", () => {

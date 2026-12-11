@@ -272,6 +272,7 @@ export function createHomeMetadata(language) {
 }
 
 export function createHomeJsonLd(language) {
+  const canonicalUrl = new URL(homePath(language), SITE_URL).toString();
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -286,6 +287,15 @@ export function createHomeJsonLd(language) {
         about: { "@id": `${SITE_URL}/#person` },
       },
       {
+        "@type": "ProfilePage",
+        "@id": `${canonicalUrl}#profile`,
+        url: canonicalUrl,
+        name: homeCopy[language].title,
+        inLanguage: languages[language].htmlLang,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+      },
+      {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
         name: "Zhemin Lin",
@@ -293,7 +303,12 @@ export function createHomeJsonLd(language) {
         description: homeCopy[language].intro[3],
         url: `${SITE_URL}/`,
         image: new URL("/zhemin-profile.webp", SITE_URL).toString(),
-        sameAs: ["https://x.com/zheminlin", "https://github.com/zheminlin266"],
+        sameAs: [
+          "https://x.com/zheminlin",
+          "https://github.com/zheminlin266",
+          "https://www.linkedin.com/in/zhemin-lin-47b721169",
+          "https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713",
+        ],
       },
     ],
   };
