@@ -163,7 +163,6 @@ test("homepage footer social links retain their destinations and identify the sa
     ["href", "target", "rel"].map((attribute) => tag.match(new RegExp(`\\s${attribute}="([^"]*)"`))?.[1]),
   );
   assert.deepEqual(links, [
-    ["https://www.xiaohongshu.com/user/profile/5c15276d0000000006036713", "_blank", "noopener noreferrer me"],
     ["https://x.com/zheminlin", "_blank", "noreferrer me"],
     ["https://github.com/zheminlin266", "_blank", "noreferrer me"],
   ]);
