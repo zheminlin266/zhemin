@@ -67,7 +67,7 @@ export default function HomePage({ language }) {
             <div className="portrait">
               <Image
                 className="portrait-image"
-                src="/zhemin-profile-320.webp"
+                src="/zhemin-profile.jpg"
                 alt={copy.photoLabel}
                 fill
                 preload
