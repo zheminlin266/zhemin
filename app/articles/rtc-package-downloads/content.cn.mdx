@@ -1,0 +1,102 @@
+## 先看基准：剥离 npm 全网下载通胀
+
+如果只看 2026 年的原始 npm 下载曲线，几乎所有实时音视频（RTC）SDK 都在“高速增长”：`agora-rtc-sdk-ng` 同比涨了 3.8 倍，Twilio 通用服务端包涨了 4.4 倍，腾讯 `trtc-cloud-js-sdk` 涨了 4.1 倍。
+
+但这在很大程度上是假象。
+
+在同一组可比 7 周窗口（2025 年 11 月初至 12 月中旬对比 2026 年同期）内，**整个 npm 全网下载总量（`npm-all`）也涨了 3.26 倍**，从每周 987 亿次升至 3,223 亿次。即便是与 AI 语音毫无关系的成熟基础包——`lodash`（2.6 倍）和 `express`（3.9 倍）——也跟着全网大盘明显抬升。这背后是更重的 CI/CD 流水线、容器反复构建、自动化工具，以及 AI 编程助手高频重装依赖带来的系统性通胀。
+
+只有先剔除这层全网通胀，再结合独立统计源（PyPI）与软件包依赖树交叉核对，真正的行业信号才会浮现。AI 语音浪潮并没有均等地抬高所有 RTC 基础设施，而是从三个方向重排了开发者技术栈：
+
+1. **面向开发者的 WebRTC 传输层（以 LiveKit 和 Daily 为代表）显著拉开差距**，且因成为主流语音 AI 平台的底层依赖而获得放大效应；
+2. **传统电话网在 Twilio 内部悄然复兴**，其语音 SDK 下载增速几乎是 npm 大盘的 4 倍；
+3. **语音 Agent 工具链不再只是 Python 的天下**：LiveKit 的 Python Agent 包在 2026 年下半年进入平台期，而 Node/TypeScript 侧正在快速追赶并放量。
+
+![剔除 npm 全网大盘通胀后的 1 年相对下载增速对比](/articles/rtc-package-downloads/npm-adjusted-growth.png "各软件包 1 年下载增速除以 npm 全网大盘增速（3.26×），对比 2025 与 2026 年同期 7 个完整周")
+
+下文全部采用**同季节 7 个完整自然周（周一至周日）**对比（`2025-11-03` 至 `2025-12-21` 对比 `2026-11-02` 至 `2026-12-20`），既避开年末假期波动，也绕开 2026 年 10 月的 npm 官方下载统计故障（10 月 14 日全网归零）。对于 npm 包，最右列用原始 1 年倍数除以 `npm-all` 基准（`3.26×`），以分离相对超额增长。
+
+| 软件包 | 2025 年 11–12 月（周均） | 2026 年 11–12 月（周均） | 原始 1 年 | 相对 npm-all |
+| --- | ---: | ---: | ---: | ---: |
+| **npm 全网（`npm-all`）** | 98.7B | 322.3B | 3.3× | **1.0×** |
+| `lodash`（对照） | 80.4M | 209.8M | 2.6× | 0.8× |
+| `express`（对照） | 54.5M | 210.5M | 3.9× | 1.2× |
+| **`livekit-client`** | 378.1K | 8.61M | **22.8×** | **7.0×** |
+| **`@livekit/agents`** | 23.1K | 1.40M | **60.7×** | **18.6×** |
+| **`@livekit/agents-plugin-silero`** | 9.8K | 778.5K | **79.2×** | **24.3×** |
+| **`@elevenlabs/client`** | 91.6K | 1.97M | **21.5×** | **6.6×** |
+| **`retell-client-js-sdk`** | 13.8K | 199.4K | **14.5×** | **4.4×** |
+| **`@twilio/voice-sdk`** | 192.6K | 2.47M | **12.8×** | **3.9×** |
+| **`@daily-co/daily-js`** | 156.9K | 1.46M | **9.3×** | **2.8×** |
+| **`@vapi-ai/web`** | 56.8K | 373.9K | **6.6×** | **2.0×** |
+| `twilio`（通用 SDK） | 2.23M | 9.73M | 4.4× | 1.3× |
+| `agora-rtc-sdk-ng` | 72.7K | 278.2K | 3.8× | 1.2× |
+| `react-native-agora` | 9.3K | 90.4K | 9.8× | 3.0× |
+| `trtc-cloud-js-sdk` | 1.4K | 5.9K | 4.1× | 1.3× |
+| **`livekit-agents`**（PyPI） | 336.2K | 1.18M | **3.5×** | *PyPI* |
+| **`livekit`**（PyPI） | 352.8K | 1.95M | **5.5×** | *PyPI* |
+| **`agora-python-server-sdk`**（PyPI） | 1.0K | 4.9K | 4.8× | *PyPI* |
+
+数据来源：npm Downloads API、ClickPy（PyPI 公共 ClickHouse 数据集）以及 [RTC 开发者项目库下载量追踪](https://agora.zhemin.ltd/Demand/Dev_npm_downloads/)。
+
+这张表最直观地说明两件事：
+
+- 按 `npm-all` 调整后，`agora-rtc-sdk-ng`（`1.2×`）、`twilio` 通用包（`1.3×`）和 `trtc-cloud-js-sdk`（`1.3×`）几乎与 `express`（`1.2×`）同步。它们表面上约 4 倍的增速，主要来自全网统计通胀，而非 Web RTC 新需求突然爆发。
+- 真正跑赢大盘、拉开身位的是 **`livekit-client`（`7.0×`）、`@twilio/voice-sdk`（`3.9×`）和 `@daily-co/daily-js`（`2.8×`）**。
+
+## LiveKit 与 Daily 背后的传输层整合
+
+2024 年三季度时，`livekit-client` 的周下载量还小于 `agora-rtc-sdk-ng`（约 `0.8×`）；2025 年底升至 `5.2×`；到 2026 年底，`livekit-client` 周均达到 **861 万次——已是声网 Web SDK 的约 `31 倍`**，体量达到 Twilio 整个通用 `twilio` 包的 `87%`。
+
+![2024 年 7 月至 2026 年 12 月 npm 核心客户端与语音 SDK 周下载走势](/articles/rtc-package-downloads/rtc-client-trajectory.png "2024 年 7 月至 2026 年 12 月核心客户端与语音 SDK 的 npm 周下载对数走势")
+
+为什么 LiveKit（以及紧随其后的 Daily）能比传统 RTC 厂商复利得快得多？查看软件包依赖清单（`package.json`），可以看到一条原始曲线背后藏着的结构性机制：**横向依赖复利**。
+
+主流语音 AI 应用平台已经纷纷把开源或开发者导向的 WebRTC 传输层打包进自己的客户端 SDK：
+
+- **`@elevenlabs/client`**（2026 年 11–12 月周均 `197 万`）和 **`retell-client-js-sdk`**（周均 `19.9 万`）均直接依赖 **`livekit-client`**；
+- **`@livekit/components-react`**（周均 `273 万`）与 **`@livekit/react-native`**（周均 `104 万`）将 **`livekit-client`** 声明为 peer dependency；
+- **`@vapi-ai/web`**（周均 `37.4 万`）则直接依赖 **`@daily-co/daily-js`**（周均 `146 万`）。
+
+这一事实在分析上具有两面性。一方面，**不能**把这些包简单相加，也不能把 `livekit-client` 的 861 万次周下载理解成 861 万个独立 LiveKit 应用——其中很大一部分来自封装组件和第三方语音 AI SDK 的传递安装。另一方面，这种重叠本身就是最核心的商业信号：当语音 AI 应用层需要为自己的开发者选型底层 WebRTC 传输栈时，行业压倒性地向 LiveKit 和 Daily 集中，而非封闭的传统企业级 RTC 套件。
+
+背后的底层原因在于架构需求的倒置。传统直播电商与秀场直播是高带宽、一对多的视频分发问题，核心瓶颈在转码和 CDN 出口带宽；而 AI 语音恰恰相反，它是**一对一、低带宽、全双工音频流**，真正的工程难点在于尾部时延（P95/P99）、随时打断与即时清空播放缓存、语音活动检测（VAD）、对话轮次判断（turn detection），以及 Opus、PCM 与窄带电话音频之间的协议桥接。LiveKit 集开源 Go SFU、Agent 运行时和“自托管—托管云可迁移”于一身，恰好贴合这套工作流。
+
+## Twilio 内部的“语音复兴”
+
+在 WebRTC 平台吃下浏览器与原生应用侧语音 Agent 的同时，数据也打破了一个常见假设：AI 语音并未消灭传统电话网。
+
+看 `@twilio/voice-sdk` 占 Twilio 自身通用服务端包（`twilio`）的内部比例——这个比值完全不受 npm 全网通胀干扰：
+
+- **2024 年 Q3**：`@twilio/voice-sdk` 仅为 `twilio` 周下载量的 **6.0%**；
+- **2025 年 Q4**：升至 **9.1%**；
+- **2026 年 11–12 月**：跃升至 **25.4%**（周均 `247 万` 对比 `973 万`），1 年原始增长 `12.8 倍`（剔除大盘通胀后仍达 `3.9 倍`）。
+
+大量真正落地的商业语音 AI 场景——客服、外呼预约、销售和人工坐席转接——最终仍要接入 PSTN 和 SIP 电话网络。即便开发者在 LiveKit 或 Daily 里编排 Agent 逻辑，电话网落地依然是一个持续扩张的刚性环节，Twilio 在这一端的存在感正在走强而非收缩。
+
+## Agent 技术栈分化：Python 见平台，TypeScript 加速
+
+将 npm 与独立数据源 PyPI 交叉对比，还能看到语音 Agent 开发者群体内部的一处细微拐点：
+
+![2025 年 1 月至 2026 年 12 月 PyPI 与 npm 语音 Agent 包周下载量对比](/articles/rtc-package-downloads/voice-agent-stack-split.png "独立仓库坐标对比：PyPI 侧 livekit-agents 在 2026 年 8–12 月横盘，npm 侧 @livekit/agents 快速放量")
+
+- 在 **PyPI**（ClickPy 公共数据集，未出现 npm 那样的 3.3 倍大盘通胀）上，`livekit-agents` 在 2026 年上半年快速拉升并于 8 月触及约 `132 万/周` 的高点，但 **8 至 12 月连续五个月横盘在 `110–120 万/周` 区间**（同期底层 `livekit` 与 `livekit-api` Python 包仍继续涨破 `200 万/周`）。
+- 在 **npm** 上，`@livekit/agents` 过去一年原始暴涨 **60.7 倍（调整后 `18.6 倍`）**至 `140 万/周`，配套的语音活动检测插件 `@livekit/agents-plugin-silero` 同步大涨 **79.2 倍（调整后 `24.3 倍`）**至 `77.9 万/周`。
+
+由于 npm 与 PyPI 统计口径不同，不应把 `140 万` 与 `118 万` 简单理解为 Node 开发者人数已超过 Python。但这组分化清晰地指向一个趋势：语音 Agent 最初高度集中在 Python AI 实验室里，而在 2026 年，越来越多全栈与前端 TypeScript 团队已经开始直接在 Node 环境里开发和上线生产级语音 Agent。
+
+相比之下，传统 RTC 厂商在服务端 AI Agent 公共包生态中几乎尚未形成可见势能。PyPI 上 `agora-python-server-sdk` 在 2026 年 11–12 月周均约 `4.9 千次`，比 `livekit-agents` 小约 **240 倍**；声网新推出的 npm AI 工具包（`agora-agent-client-toolkit`、`agora-agents`、`agora-agent-uikit`）目前周下载量也仍在数千次量级。
+
+## 软件包下载量不能说明什么
+
+公开包下载数据适合用来观察**新开发者心智与工具链引力正在向哪里聚集**，但不等同于公司收入或计费分钟数。至少有三条边界必须留心：
+
+1. **生产用量与安装频次可能背离。** 体量巨大的成熟企业应用——尤其是原生 iOS/Android 视频与直播电商业务（如 Whatnot 的原生移动端架构）——会消耗海量实时分钟数，但在公共 npm 上几乎不产生高频安装。反过来，`react-native-agora` 在 2026 年底录得 `3.0×` 的调整后增长，其版本分布由 `4.5.3`、`4.6.2` 等既有版本主导，很大程度反映存量项目的构建与 CI 活跃度，不能直接等同于等比例的新增客户。
+2. **开源下载量不等于付费云收入。** LiveKit 的服务端可完全开源自托管；高 SDK 下载量拓宽了开发者漏斗，但其中有多少转化为 LiveKit Cloud 付费收入，无法从 npm 或 PyPI 推算。
+3. **大模型厂商正在向下延伸。** OpenAI 早期借助 LiveKit 快速落地了 ChatGPT Voice 与 Realtime API 生态，但到 2025–2026 年已陆续原生提供浏览器 WebRTC、SIP 接入、自有 Voice Agents SDK 以及自建的全球 relay/transceiver 语音基础设施。对于简单的一对一语音助手，模型厂商正在压缩中间层空间，倒逼 LiveKit 等平台进一步向多模型编排、电话集成、可观测性与企业合规纵深演进。
+
+## 小结与数据说明
+
+剔除 2026 年 npm 全网 `3.3 倍` 的下载通胀后，公开软件包数据呈现出一个清晰分化的 RTC 格局：**传统 Web 与企业级 RTC SDK 大体随大盘平稳演进，而 AI 语音为 LiveKit（相对大盘 `7.0×`）、Twilio Voice（`3.9×`）、Daily（`2.8×`）以及 TypeScript Agent 工具链（`18.6×`）带来了强劲的相对增量。**
+
+17 个核心追踪包的交互式周度曲线与底层 CSV 数据持续维护在 [RTC 开发者项目库下载量追踪](https://agora.zhemin.ltd/Demand/Dev_npm_downloads/)。本文所有数据均为截至 2026 年 12 月 14 日所在周的完整自然周（周一至周日）口径。如果追踪列表中遗漏了值得纳入的关键 RTC 或语音 Agent 软件包（如 Pipecat 的 Python 生态或新兴 MoQ 工具链），欢迎纠错与补充。

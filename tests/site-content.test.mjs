@@ -29,8 +29,10 @@ test("content registry has unique bilingual routes and complete page files", asy
   assert.equal(new Set(paths).size, paths.length);
   assert.equal(homePath("cn"), "/cn");
   assert.equal(homePath("en"), "/");
-  assert.equal(entryPath(entries[0], "cn"), "/cn/articles/copper-supply-demand");
-  assert.equal(entryPath(entries[0], "en"), "/articles/copper-supply-demand");
+  assert.equal(entryPath(entries[0], "cn"), "/cn/articles/rtc-package-downloads");
+  assert.equal(entryPath(entries[0], "en"), "/articles/rtc-package-downloads");
+  assert.equal(entryPath(getEntry("articles", "copper-supply-demand"), "cn"), "/cn/articles/copper-supply-demand");
+  assert.equal(entryPath(getEntry("articles", "copper-supply-demand"), "en"), "/articles/copper-supply-demand");
 
   for (const entry of entries) {
     assert.equal(getEntry(entry.section, entry.slug), entry);
