@@ -4,6 +4,9 @@ export const imageDimensions = {
   "/articles/pendle-industry/cleared-swaps.png": [804, 669],
   "/articles/pendle-industry/pendle-cash-flow.png": [1438, 352],
   "/articles/pendle-market-observation/pendle-pt-market-size.png": [2164, 714],
+  "/articles/rtc-package-downloads/npm-adjusted-growth.png": [1600, 960],
+  "/articles/rtc-package-downloads/rtc-client-trajectory.png": [1600, 920],
+  "/articles/rtc-package-downloads/voice-agent-stack-split.png": [1600, 860],
   "/recommendations/concentration-diversification/portfolio-standard-deviation.png": [950, 343],
   "/recommendations/mental-models/general-electric-ad.webp": [620, 864],
 };

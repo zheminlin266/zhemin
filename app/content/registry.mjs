@@ -81,6 +81,28 @@ export const projects = [
 export const entries = [
   {
     section: "articles",
+    slug: "rtc-package-downloads",
+    shareImage: {
+      src: "/articles/rtc-package-downloads/npm-adjusted-growth.png",
+      alt: {
+        cn: "剔除 npm 全网大盘通胀后的 1 年相对下载增速对比",
+        en: "1-year npm download growth relative to the npm-all registry baseline",
+      },
+    },
+    date: "2026-12",
+    hasToc: true,
+    title: {
+      cn: "从软件包下载量看 AI 语音时代的 RTC 开发者生态",
+      en: "What Package Downloads Reveal About the RTC Stack in the AI Voice Era",
+    },
+    description: {
+      cn: "剔除 2026 年 npm 全网 3.3 倍下载通胀后，结合 PyPI 与依赖关系观察 LiveKit 的传输层整合、Twilio 语音复兴以及 TypeScript 语音 Agent 的崛起。",
+      en: "Adjusting 2024–2026 npm and PyPI download data for registry inflation reveals LiveKit’s transport-layer consolidation, Twilio’s voice resurgence, and TypeScript’s rise in voice agents.",
+    },
+    displayDate: { cn: "2026 年 12 月", en: "December 2026" },
+  },
+  {
+    section: "articles",
     slug: "copper-supply-demand",
     shareImage: {
       src: "/articles/copper-supply-demand/sp-copper-supply.png",
