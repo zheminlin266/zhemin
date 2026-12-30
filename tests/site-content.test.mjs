@@ -82,3 +82,11 @@ test("published bilingual MDX is structured and references durable local assets"
     }
   }
 });
+
+test("article and recommendation footers link @Zhemin back to the homepage", async () => {
+  const source = await readFile("app/components/article-page.js", "utf8");
+  const footer = source.match(/<footer\b[^>]*className="article-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer, "missing article footer");
+  assert.ok(footer.includes("<Link href={homePath(language)}>@Zhemin</Link>"));
+  assert.doesNotMatch(footer, /Zhemin Lin/);
+});

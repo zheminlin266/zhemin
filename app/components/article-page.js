@@ -57,9 +57,7 @@ export default function ArticlePage({ language, entry, children }) {
           <div className="article-body">{children}</div>
           <footer className="article-footer">
             <Link href={homePath(language)}>← {copy.back}</Link>
-            {entry.section === "articles"
-              ? <Link href={homePath(language)}>Zhemin Lin</Link>
-              : <span>@Zhemin</span>}
+            <Link href={homePath(language)}>@Zhemin</Link>
           </footer>
         </article>
       </main>
